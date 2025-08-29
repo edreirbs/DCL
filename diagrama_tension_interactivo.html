@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagrama interactivo de tensiones en cuerdas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8f9fa;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      padding-top: 20px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .control-group {
+      flex: 1 1 30%;
+      min-width: 280px;
+      margin: 10px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input[type="range"], input[type="number"] {
+      width: 100%;
+    }
+    svg {
+      width: 100%;
+      height: 500px;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 8px;
+    }
+    .outputs {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 15px;
+      padding: 10px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .output {
+      text-align: center;
+    }
+    .output span {
+      display: block;
+      font-size: 1.4em;
+      color: #0069d9;
+    }
+    footer {
+      margin-top: 20px;
+      font-size: 0.9em;
+      color: #555;
+    }
+    footer a {
+      color: #0069d9;
+    }
+  </style>
+</head>
+<body>
+  <h1>Diagrama interactivo de cuerpo libre</h1>
+  <div class="container">
+    <p>
+      Este artefacto interactivo muestra un ejemplo clásico de un diagrama de cuerpo libre para calcular las
+      tensiones en cuerdas que sostienen una masa en equilibrio. Ajusta los ángulos de las cuerdas y el peso para
+      observar cómo cambian las tensiones.
+    </p>
+    <div class="controls">
+      <div class="control-group">
+        <label for="alpha">Ángulo α (°) desde la horizontal</label>
+        <input type="range" id="alpha" min="10" max="80" step="1" value="50" oninput="update()">
+        <input type="number" id="alpha_num" min="10" max="80" step="1" value="50" oninput="sync('alpha')">
+      </div>
+      <div class="control-group">
+        <label for="beta">Ángulo β (°) desde la horizontal</label>
+        <input type="range" id="beta" min="10" max="80" step="1" value="30" oninput="update()">
+        <input type="number" id="beta_num" min="10" max="80" step="1" value="30" oninput="sync('beta')">
+      </div>
+      <div class="control-group">
+        <label for="weight">Peso W (N)</label>
+        <input type="range" id="weight" min="1" max="100" step="1" value="10" oninput="update()">
+        <input type="number" id="weight_num" min="1" max="100" step="1" value="10" oninput="sync('weight')">
+      </div>
+    </div>
+    <svg id="diagram" viewBox="0 0 600 400">
+      <!-- Las líneas y textos se insertarán dinámicamente -->
+    </svg>
+    <div class="outputs">
+      <div class="output">
+        Tensión T₁ (izquierda)
+        <span id="tension1">–</span>
+      </div>
+      <div class="output">
+        Tensión T₂ (derecha)
+        <span id="tension2">–</span>
+      </div>
+    </div>
+    <footer>
+      <p>
+        Fuentes: las ecuaciones y conceptos utilizados en este artefacto provienen de la descomposición de fuerzas
+        en un diagrama de cuerpo libre. Las componentes horizontales y verticales de las tensiones se
+        obtienen usando funciones trigonométricas en función de los ángulos de las cuerdas【591564208087889†L96-L124】.
+        La condición de equilibrio implica que la suma de fuerzas horizontales y verticales sea cero, lo que
+        conduce a relaciones como W&nbsp;=&nbsp;T₁·sin(α)&nbsp;+&nbsp;T₂·sin(β) y
+        T₁·cos(α)&nbsp;=&nbsp;T₂·cos(β)【384951994462613†L171-L208】. A partir de estas ecuaciones, se derivan
+        las expresiones cerradas para T₁ y T₂ que se utilizan en los cálculos【384951994462613†L208-L229】.
+      </p>
+    </footer>
+  </div>
+  <script>
+    // Sincroniza los valores de los cuadros numéricos y sliders
+    function sync(id) {
+      const slider = document.getElementById(id);
+      const num = document.getElementById(id + '_num');
+      // Si el evento proviene del cuadro de texto, actualiza el slider
+      slider.value = num.value;
+      update();
+    }
+
+    // Inicializa y actualiza el diagrama
+    function update() {
+      const alphaDeg = parseFloat(document.getElementById('alpha').value);
+      const betaDeg = parseFloat(document.getElementById('beta').value);
+      const weight = parseFloat(document.getElementById('weight').value);
+      // Actualiza los cuadros de texto
+      document.getElementById('alpha_num').value = alphaDeg;
+      document.getElementById('beta_num').value = betaDeg;
+      document.getElementById('weight_num').value = weight;
+      // Convertir a radianes
+      const alpha = alphaDeg * Math.PI / 180;
+      const beta = betaDeg * Math.PI / 180;
+      // Calcular tensiones usando fórmulas de equilibrio
+      // Denominador común
+      const denom = (Math.cos(beta) * Math.sin(alpha) / Math.cos(alpha)) + Math.sin(beta);
+      let T2 = weight / denom;
+      let T1 = T2 * (Math.cos(beta) / Math.cos(alpha));
+      // Controlar valores infinitos o no definidos
+      if (!isFinite(T1) || !isFinite(T2)) {
+        T1 = 0;
+        T2 = 0;
+      }
+      // Actualiza textos de tensiones
+      document.getElementById('tension1').textContent = T1.toFixed(2) + ' N';
+      document.getElementById('tension2').textContent = T2.toFixed(2) + ' N';
+      // Dibujar el diagrama
+      const svg = document.getElementById('diagram');
+      // Limpia svg
+      while (svg.firstChild) {
+        svg.removeChild(svg.firstChild);
+      }
+      // Dimensiones
+      const width = svg.viewBox.baseVal.width;
+      const height = svg.viewBox.baseVal.height;
+      // Punto de la masa
+      const cx = width / 2;
+      const cy = height * 0.65;
+      // Longitud de las cuerdas
+      const L = height * 0.4;
+      // Coordenadas de los puntos superiores
+      const x1 = cx - L * Math.cos(alpha);
+      const y1 = cy - L * Math.sin(alpha);
+      const x2 = cx + L * Math.cos(beta);
+      const y2 = cy - L * Math.sin(beta);
+      // Cuerda izquierda
+      const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line1.setAttribute('x1', x1);
+      line1.setAttribute('y1', y1);
+      line1.setAttribute('x2', cx);
+      line1.setAttribute('y2', cy);
+      line1.setAttribute('stroke', '#007bff');
+      line1.setAttribute('stroke-width', 3);
+      svg.appendChild(line1);
+      // Cuerda derecha
+      const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line2.setAttribute('x1', cx);
+      line2.setAttribute('y1', cy);
+      line2.setAttribute('x2', x2);
+      line2.setAttribute('y2', y2);
+      line2.setAttribute('stroke', '#28a745');
+      line2.setAttribute('stroke-width', 3);
+      svg.appendChild(line2);
+      // Masa (dibujada como círculo)
+      const mass = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      mass.setAttribute('cx', cx);
+      mass.setAttribute('cy', cy);
+      mass.setAttribute('r', 12);
+      mass.setAttribute('fill', '#6c757d');
+      svg.appendChild(mass);
+      // Flecha de peso (línea y punta)
+      const arrowLength = height * 0.15;
+      const wx1 = cx;
+      const wy1 = cy;
+      const wx2 = cx;
+      const wy2 = cy + arrowLength;
+      // Línea de peso
+      const weightLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      weightLine.setAttribute('x1', wx1);
+      weightLine.setAttribute('y1', wy1);
+      weightLine.setAttribute('x2', wx2);
+      weightLine.setAttribute('y2', wy2);
+      weightLine.setAttribute('stroke', '#dc3545');
+      weightLine.setAttribute('stroke-width', 3);
+      svg.appendChild(weightLine);
+      // Punta de flecha de peso
+      const arrowHead = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      const size = 8;
+      const points = [
+        [wx2, wy2],
+        [wx2 - size, wy2 - size],
+        [wx2 + size, wy2 - size]
+      ].map(p => p.join(',')).join(' ');
+      arrowHead.setAttribute('points', points);
+      arrowHead.setAttribute('fill', '#dc3545');
+      svg.appendChild(arrowHead);
+      // Etiquetas de ángulos
+      const textAlpha = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      textAlpha.setAttribute('x', (x1 + cx) / 2 - 30);
+      textAlpha.setAttribute('y', (y1 + cy) / 2 - 10);
+      textAlpha.setAttribute('fill', '#007bff');
+      textAlpha.setAttribute('font-size', '12px');
+      textAlpha.textContent = 'α=' + alphaDeg + '°';
+      svg.appendChild(textAlpha);
+      const textBeta = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      textBeta.setAttribute('x', (x2 + cx) / 2 + 10);
+      textBeta.setAttribute('y', (y2 + cy) / 2 - 10);
+      textBeta.setAttribute('fill', '#28a745');
+      textBeta.setAttribute('font-size', '12px');
+      textBeta.textContent = 'β=' + betaDeg + '°';
+      svg.appendChild(textBeta);
+      // Etiqueta de peso
+      const textW = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      textW.setAttribute('x', cx + 10);
+      textW.setAttribute('y', cy + arrowLength / 2);
+      textW.setAttribute('fill', '#dc3545');
+      textW.setAttribute('font-size', '12px');
+      textW.textContent = 'W=' + weight.toFixed(0) + ' N';
+      svg.appendChild(textW);
+    }
+    // Llamar inicialización al cargar la página
+    window.addEventListener('load', update);
+  </script>
+</body>
+</html>
